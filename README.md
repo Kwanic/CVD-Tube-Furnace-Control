@@ -8,6 +8,14 @@ A two-zone tube furnace control panel with independent temperature recipes, veri
 
 *Panel captured during read-only monitoring. Heating, gas-flow and programmer writes were disarmed.*
 
+## Facility location
+
+The furnace is located in the **NanoLab cleanroom (Nanofabrication Laboratory), Room 1003, Electrical and Computer Engineering Building (ECEB)** at the **University of Illinois Urbana-Champaign**.
+
+**Address:** 306 N. Wright St., Urbana, IL 61801.
+
+Room and address references: [official ECE laboratory directory](https://ece.illinois.edu/academics/instructional-labs) and [ECE Building information](https://ece.illinois.edu/about/buildings/ecebuilding).
+
 ## Features
 
 - Independent left and right recipes, each with up to eight ramp/dwell stages.
