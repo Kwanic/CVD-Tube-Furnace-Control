@@ -1,0 +1,35 @@
+# LabVIEW workstation state and local addresses
+*.aliases
+*.lvlps
+*.lck
+*.lvbitx
+*.user
+*.UserState/
+.CVD_Control.UserState/
+
+# Runtime measurements, experiment records and machine-specific settings
+/runtime/*
+!/runtime/.gitkeep
+/logs/*
+!/logs/.gitkeep
+/backups/
+/backup/
+/reports/
+*.log
+*.tmp
+.env
+.env.*
+*.local.*
+
+# Development runtimes, caches and private working material
+/labview-automation/
+/private/
+/documents/private/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.vs/
+.vscode/
+.DS_Store
+Thumbs.db

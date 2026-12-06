@@ -1,0 +1,31 @@
+CVD CONTROL - RELEASE WORKFLOW
+
+When Zhikuan Zhang explicitly requests a new version such as 1.2, prepare and
+publish that version to the same GitHub repository and update its README.
+
+1. Confirm the newest intended working project and preserve a complete backup.
+   Never stop a running equipment-control session or send equipment commands as
+   part of release preparation.
+2. Update VERSION, native window/footer/project version text, and the recipe
+   application version. Keep the recipe schema unchanged unless its format
+   actually changes and migration is implemented.
+3. Update CHANGELOG.md with the delivered behavior and relevant validation.
+   Update README.md and assets/front-panel.png so they describe the release.
+4. Package native project/runtime sources only. Exclude workstation aliases,
+   local state, measurements, private photographs/messages, credentials, backups
+   and development runtimes. Preserve required third-party copyright notices.
+5. Validate native compile state and a separate-process LabVIEW CLI check.
+   Test changed application behavior using mock command paths. Record material
+   hardware-verification limitations without claiming physical validation.
+6. Review the exact files and diff. Preserve the existing repository visibility.
+   Commit the release using Zhikuan Zhang's configured author identity, create
+   a new annotated version tag (for example v1.2), and push to the repository.
+   Never rewrite an existing published tag or force-push shared history.
+7. Confirm the uploaded files and rendered README screenshot, then report the
+   repository URL, version/tag and any remaining limitation.
+
+Use the project author's existing attribution and retain required third-party
+copyright notices.
+
+Repository: https://github.com/Kwanic/CVD-Tube-Furnace-Control
+Visibility: private. Default branch: main.
