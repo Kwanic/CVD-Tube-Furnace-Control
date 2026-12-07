@@ -1,5 +1,18 @@
 # Changelog
 
+## Version 1.1 maintenance — December 6, 2026
+
+- Combined each zone's recipe and dwell-tolerance Apply into one captured queue transaction.
+- Ordered verification invalidation before queue submission.
+- Used the current backend's matching-readback result directly for the dwell-tolerance permission, removing the mutable UI flag from that handoff.
+- Published overall verification only after both checks finish; retained pending edits on failure.
+- Added specific dwell-tolerance permission messages while preserving write arming, Reset, controller-health and Start checks.
+- Retained the existing OPC and DAQ communication implementations and channel mappings.
+- Passed 87 native tests with mocked communication, including both readiness bars and failure/disarm recovery.
+- Compacted block-diagram geometry and rerouted wires. First-load CLI drawing-heap warnings remain unresolved and also occur in the pre-fix backup; native functional compilation passes.
+
+The original `v1.1` tag is retained. Maintenance fixes are available on `main`.
+
 ## 1.1 — December 6, 2026
 
 - Compacted the MFC section while retaining the existing window size.

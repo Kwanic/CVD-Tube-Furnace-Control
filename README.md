@@ -114,7 +114,7 @@ Offline controller temperatures remain unavailable rather than displaying an inv
 2. Review both zones' target temperatures, ramp rates, dwell times, end actions and dwell tolerances.
 3. Use **+ Stage** and **− Last stage** to change the stage count. Unused trailing targets are normalized to the last active target; their ramp and dwell values are zeroed.
 4. During supervised hardware use, connect for read-only monitoring and compare fresh panel temperatures with the physical controllers. Confirm approved process limits before arming writes.
-5. Use **Apply & check** for each zone and wait for verification. Loading a file alone does not apply parameters or start equipment.
+5. Use **Apply & check** for each zone. One queued transaction checks the temperature recipe and then writes/checks its captured dwell tolerance. Wait until the gray bar below each zone's temperature readings says **Ready to run**. If it remains unverified, read the operation message at the bottom of the panel; do not repeatedly press Start. Loading a file alone does not apply parameters or start equipment.
 6. Select an individual Run or **Start both**. The first Start requires a separate confirmation that the furnace's physical **Turn On** step was completed in the approved equipment startup sequence. Software cannot sense the switch position.
 7. Apply gas-flow requests separately with **Apply flow**.
 
@@ -176,10 +176,19 @@ The version 1.1 input-warning functionality passed:
 | First-Start reminder regression | 15 checks |
 | Save/Load, stage editing, paired commands and views | 20 checks |
 | Recipe Save/Load through the relative-path launcher | 14 checks |
+| Actual hardware-mode Apply branch in an isolated copy with mocked OPC/DAQ boundaries | **87 checks passed**: 76 transaction checks and 11 disarm/readiness followup checks |
 | Native compiler | No reported compile errors |
-| Separate-process LabVIEW CLI check | Completed without reported errors or diagram-integrity findings |
+| Separate-process LabVIEW CLI check | Compilation completes; strict fresh-path graphics validation reports `BDHP {graphics} (0x80)` warnings. The same warning class exists in the pre-fix backup. |
 
 Automated application tests used mocked command paths and issued no physical heating, gas-flow or programmer commands. This is a compilable application for **supervised hardware validation**, not a certification of furnace safety or process performance. There is no software pressure interlock because no pressure sensor is configured in this project.
+
+The 87 Apply checks exercised the actual hardware-mode control flow in an isolated Main copy with native mocked communication boundaries. They verified both visible **Ready to run** bars, repeated Apply, independent zone tolerances, failed write/readback handling, mid-transaction disarming and recovery. All 17 original subVIs remain unchanged; the production communication implementations are retained.
+
+**Known limitation:** fresh-load drawing-heap validation remains unresolved, including after a separate-instance save. Native compilation and the mock tests pass, but a completely clean first-load CLI result is not claimed. Keep equipment validation supervised.
+
+![Both Ready to run bars during an isolated mock communication test](assets/apply-verification-mock.png)
+
+*Mock test only: the displayed 20 °C values are test inputs. No equipment was connected or started by this test.*
 
 To repeat the compile-only check with LabVIEW and its CLI installed:
 
