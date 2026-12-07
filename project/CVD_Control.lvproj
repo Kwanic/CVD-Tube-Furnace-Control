@@ -2,7 +2,7 @@
 <Project Type="Project" LVVersion="26008000">
 	<Property Name="NI.LV.All.SaveVersion" Type="Str">Editor version</Property>
 	<Property Name="NI.LV.All.SourceOnly" Type="Bool">true</Property>
-	<Property Name="NI.Project.Description" Type="Str">CVD control panel Version 1.1. Created by Zhikuan Zhang, December 2026. Independent zone recipes, paired program controls, temperature rates, profiles and retained OPC / DAQ interfaces.</Property>
+	<Property Name="NI.Project.Description" Type="Str">CVD control panel Version 1.1.2. Created by Zhikuan Zhang, December 2026. Independent zone recipes, paired program controls, temperature rates, profiles and retained OPC / DAQ interfaces.</Property>
 	<Item Name="My Computer" Type="My Computer">
 		<Property Name="IOScan.Faults" Type="Str"></Property>
 		<Property Name="IOScan.NetVarPeriod" Type="UInt">100</Property>

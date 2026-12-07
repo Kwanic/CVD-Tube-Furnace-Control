@@ -18,7 +18,7 @@ import uuid
 
 ROOT=Path(r'C:\CVD_Recipes')
 SUFFIX='.cvdrecipe.json'
-APP={'version':'1.1','createdBy':'Zhikuan Zhang','created':'December 2026'}
+APP={'version':'1.1.2','createdBy':'Zhikuan Zhang','created':'December 2026'}
 UNITS={'temperature':'C','ramp':'C/min','dwell':'min','flow':'sccm'}
 
 def safe_name(value):

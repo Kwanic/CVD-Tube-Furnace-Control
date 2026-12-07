@@ -1,0 +1,137 @@
+CVD TUBE FURNACE CONTROL — VERSION HISTORY
+Created by Zhikuan Zhang | December 2026
+Updated: December 7, 2026
+
+Purpose
+Use this dated list to check which project was opened, what changed, and which
+checks still need completion. A checked item requires a recorded result; a
+planned feature or software command is not evidence of physical operation.
+
+PROJECT LOCATIONS
+Working project (unchanged):
+  C:\Users\Tube Furnace\Desktop\MoS2\04_HOLDBACK_UPDATE_v1.0\cvd-control\project\CVD_Control.lvproj
+Working Main: project\CVD_Control.vi
+Release/repository copy: C:\Users\Tube Furnace\Desktop\MoS2\05_GITHUB_RELEASE
+Before-edit backup and source hashes:
+  reports\v1.1.2-development.json
+
+Every normal launch starts OFFLINE with hardware writes DISARMED. Connecting,
+arming writes and applying a recipe require the supervised operator workflow.
+Do not run development and production copies against the same equipment.
+
+VERSION 1.1.2 — DECEMBER 7, 2026
+Validated with 66 hardware-boundary UI checks, 14 OFFLINE reminder/input checks,
+and 11 pure state/freshness cases. The final saved-file CLI check completed;
+the same working project was updated while stopped and reloaded offline/disarmed.
+
+Changes
+- Independent Pause left/right and Resume captions confirmed by fresh HOLD 2
+  status. The other zone continues independently. Resume reuses RUN 1 with
+  retained dwell progress; it does not reload a recipe or rewind a dwell.
+- Compact state/pair text; paired Resume only when both states are fresh HOLD.
+- Operation-specific activity message and animated symbol for the queue worker;
+  this is software activity, not heater power or experiment completion.
+- An eight-second modeless advisory card for actual temperature more than
+  20 °C above working SP. Internal flags remain hidden; the card is dismissible
+  and appears once per excursion. It sends no heater or gas command.
+- Retained real Eurotherm OPC and MFC/DAQ communication modules, mappings,
+  independent recipes, hardware arming, freshness checks and JSON schema 2.
+- The local quick start's 5 °C/min ramp limit remains enforced. The generic TFM
+  manual does not establish the installed tube's rating. Pressure, relief,
+  purge and unload verification remain physical laboratory work.
+
+Editor recovery and compile evidence
+An internal editor failure during development was recovered by restoring the
+unchanged source. Bounded scripting placement and the correct Structure /
+FlatSequence AutoSize To Fit Contents? property prevented further Auto Grow
+expansion while new objects were added. Native compile state returned to 1.
+The recovered fresh-copy CLI check exited 0 with zero ordinary compiler errors.
+It retained 7,131 inherited graphics signatures and introduced zero additional
+signatures. Clean graphics validation remains FALSE; this is not a fully clean
+CLI result. The original source and working hardware modules were preserved.
+Reports:
+  reports\v1.1.2-geometry-guard.json
+  reports\v1.1.2-recovered-cold-compile.json
+  reports\v1.1.2-state-logic-tests.json (11 pure cases passed)
+  reports\v1.1.2-native-ui-tests.json (66 native UI checks passed)
+
+The 66-check run used mocked OPC, DAQ, input feedback and recipe-file boundaries.
+It issued zero hardware calls, zero recipe-filesystem calls and zero production
+control writes. Pinned source and staged VI hashes were unchanged. It checked
+independent/paired Pause/Resume routing, retained dwell fields and tested clock
+origins, HOLD captions, stale/unhealthy/unknown-state behavior, activity messages,
+and the strict warning boundary, combined notice, recovery and rearming.
+Warning-card dismissal/expiry and the Turn On reminder have separate earlier
+regression evidence; those cases were not repeated in this 66-check run.
+The 14 additional OFFLINE checks repeat the Turn On confirmation workflow.
+
+Checkable release list
+[x] Recovered candidate reports native runnable compile state 1.
+[x] Pure program-state/freshness decision logic: 11 cases passed.
+[x] Independent left/right and paired Pause/Resume command routing checked.
+[x] Confirmed HOLD captions and stale/unhealthy/unknown-state handling checked.
+[x] No recipe reapply or changes to 16 dwell fields; tested clock origins retained.
+[x] Loading messages/animation checked for reads, Apply, mocked Save/Load/failure.
+[ ] Pause/End acceptance while worker is already busy remains unestablished.
+[x] Strict warning threshold, combined notice, recovery and rearming checked.
+[x] Turn On reminder and ramp-input regression: 14 additional OFFLINE checks.
+[ ] Warning-card dismissal/expiry retained from earlier regression evidence;
+    these cases were not repeated in the current UI tests.
+[x] Fresh-copy CLI exit 0, no ordinary compiler errors, zero new graphics
+    signatures; 7,131 inherited signatures remain and prevent a clean pass.
+[x] Mock activity, paused feedback, warning and all-eight-stage captures reviewed.
+[x] Final saved artifact CLI check after startup-default cleanup; same source promoted.
+[x] Title/footer/description, VERSION, recipe APP metadata and docs agree: 1.1.2.
+[x] Source/backends and backup hashes checked; all 17 existing subVIs unchanged.
+[x] README, screenshots and changelog updated with actual results and dated history.
+[x] Annotated version identity: v1.1.2; verify its commit on GitHub.
+
+Native UI: 66 checks passed; reports\v1.1.2-native-ui-tests.json.
+Reminder/input followup: 14 checks passed; reports\v1.1.2-reminder-followup-tests.json.
+Final native saved artifact: reports\v1.1.2-final-native.json.
+Final compile: reports\v1.1.2-final-cold-compile.json.
+Final artifact CLI result: exit 0, no ordinary compiler errors, 7,131 inherited
+graphics signatures, 0 additional; clean graphics validation remains false.
+Release identity: annotated Git tag v1.1.2 (exact commit resolved by the tag).
+https://github.com/Kwanic/CVD-Tube-Furnace-Control/tree/v1.1.2
+Local publication receipt: reports\v1.1.2-delivery.json
+Automated tests must not issue physical heating, gas-flow or programmer commands.
+
+VERSION 1.1 MAINTENANCE — DECEMBER 6, 2026
+Recipe and dwell-tolerance Apply became one captured queue transaction.
+Verification invalidation precedes enqueue; holdback permission uses the exact
+backend match result. Failed checks retain pending edits and explain the gate.
+Recorded evidence: 87 native mocked-boundary checks, including both readiness
+bars, repeated Apply, independent tolerance, disarm and failure recovery.
+Existing fresh-path BDHP graphics warnings remained; no clean graphics load
+is claimed. This is prior evidence, not validation of version 1.1.2.
+
+VERSION 1.1 — DECEMBER 6, 2026
+Compact MFC display retained Request/Apply/Measured sccm; unnecessary voltage
+and command displays were hidden. Added input limits, eight-second warning
+cards, recipe Apply/Start guards, physical Turn On confirmation and portable
+Python launchers. Original release tag: v1.1. That original tag is retained.
+
+VERSION 1.0 — DECEMBER 2026 (EXACT ORIGINAL RELEASE DATE NOT RECORDED)
+Established two-zone independent recipes, paired programmer controls, named
+recipe storage, dwell tolerance, rates, MFC feedback and CSV recording.
+No separate version 1.1.1 release is established by the available history.
+
+SUPPORTING EXPERIMENT REVIEW — DECEMBER 6–7, 2026
+Local read-only analysis:
+  reports\lowtemp-monitor-20261206-232233\experiment_summary.txt
+The 30 °C test recorded substantial overshoot and slow passive cooldown. Observed
+in-band intervals were consistent with the two-minute dwell, within polling
+timing. Automatic completion was NOT captured; the operator later stopped.
+Logging gaps and missing native ProgramState/Remaining prevent a complete timer
+trace. These findings motivate clearer state, activity and cooldown feedback;
+they are not a furnace calibration, safety certification or version 1.1.2 test.
+Raw private logs and workstation-only records are not release assets.
+
+HOW TO CHECK THE OPENED VERSION
+1. Check the Main window title/footer and the project's VERSION file.
+2. Confirm the LabVIEW VI path matches the intended project above.
+3. Read the matching dated README/CHANGELOG entry and validation report.
+4. Compare the recorded release identity with GitHub after publication.
+5. Keep older working copies and backups; do not infer the newest version from
+   a folder number or modification time alone.
