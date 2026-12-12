@@ -2,7 +2,7 @@
 <Project Type="Project" LVVersion="26008000">
 	<Property Name="NI.LV.All.SaveVersion" Type="Str">Editor version</Property>
 	<Property Name="NI.LV.All.SourceOnly" Type="Bool">true</Property>
-	<Property Name="NI.Project.Description" Type="Str">CVD control panel Version 1.1.2. Created by Zhikuan Zhang, December 2026. Independent zone recipes, paired program controls, temperature rates, profiles and retained OPC / DAQ interfaces.</Property>
+	<Property Name="NI.Project.Description" Type="Str">CVD control panel Version 1.2. Created by Zhikuan Zhang, December 2026. Independent zone recipes, paired program controls, temperature rates, profiles and retained OPC / DAQ interfaces.</Property>
 	<Item Name="My Computer" Type="My Computer">
 		<Property Name="IOScan.Faults" Type="Str"></Property>
 		<Property Name="IOScan.NetVarPeriod" Type="UInt">100</Property>
@@ -26,6 +26,10 @@
 		<Item Name="CVD_Control.vi" Type="VI" URL="CVD_Control.vi"/>
 		<Item Name="CVD_Panel_Analysis.vi" Type="VI" URL="CVD_Panel_Analysis.vi"/>
 		<Item Name="CVD_Recipe_Permission.vi" Type="VI" URL="CVD_Recipe_Permission.vi"/>
+		<Item Name="CVD_Sync_Finalize.vi" Type="VI" URL="CVD_Sync_Finalize.vi"/>
+		<Item Name="CVD_Sync_Policy.vi" Type="VI" URL="CVD_Sync_Policy.vi"/>
+		<Item Name="CVD_Sync_Recipe_Match.vi" Type="VI" URL="CVD_Sync_Recipe_Match.vi"/>
+		<Item Name="CVD_Sync_Runtime.vi" Type="VI" URL="CVD_Sync_Runtime.vi"/>
 		<Item Name="Dwell_Minutes_To_Milliseconds.vi" Type="VI" URL="Dwell_Minutes_To_Milliseconds.vi"/>
 		<Item Name="MFC_DAQ_Backend.vi" Type="VI" URL="MFC_DAQ_Backend.vi"/>
 		<Item Name="MFC_Feedback_Read.vi" Type="VI" URL="MFC_Feedback_Read.vi"/>

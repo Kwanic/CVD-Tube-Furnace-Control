@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2 — December 12, 2026
+
+- Added **Synchronize zones**, saved Off by default. Matching active recipes with synchronization Off receive an advisory; enabling it with different or invalid recipes turns it Off and explains why.
+- Added checkpoint coordination inside the existing serialized worker. An early zone can HOLD while the other catches up. Automatic Resume requires coordinator ownership, a newer accepted acknowledgement and consistent requested pair/phase metadata; manual pauses are never automatically released.
+- Compared active targets, rates, millisecond dwell durations, stage count, end action, minute units and holdback, ignoring unused rows, recipe names and the shared MFC request.
+- Required fresh temperature, working SP, status, pair and phase. Manual temperature actions, edits, stale/unknown feedback and failed acknowledgements suspend coordination; explicit Start both rearms it after review.
+- Unified warning-card layout and secondary buttons. Transient Dismiss/eight-second behavior and persistent physical Turn On confirmation are preserved. Corrected conditions cancel obsolete queued advice.
+- Retained all 17 original subVIs, real OPC/DAQ implementations, hardware mappings and recipe schema 2. Synchronization does not change gas flow.
+- Consolidated the workspace to one current `cvd-control` project; old releases remain in Git tags and dated history. Updated native identity, recipe application metadata, README and screenshots to 1.2.
+- Recorded **85 offline reference tests**, **135 native helper checks** and **18 actual-panel OFFLINE checks** with synthetic 20 sccm feedback. Tests issued zero physical equipment commands; all **22 VIs** reopen runnable in a fresh process.
+- CLI exited **0** with **zero ordinary compiler errors**. **7,132 historical graphics signatures remain**: 7,131 match the latest baseline and one lifecycle finding recurs from earlier records. Clean graphics validation remains **false**; no fully clean result is claimed.
+- Actual A2.68 phase/HOLD behavior, acknowledgement latency and checkpoint accuracy remain for supervised device validation. Coordination follows program checkpoints within polling latency, not equal measured temperatures or simultaneous native dwell-clock starts.
+
 ## 1.1.2 — December 7, 2026
 
 - Clarified each zone's independent Pause/Resume workflow. A healthy, fresh HOLD readback changes its existing Run button to Resume; both-zone Resume is shown only when both programmers report HOLD. Resume retains the controller's dwell progress without reloading the recipe; the zones remain independent.

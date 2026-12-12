@@ -1,23 +1,77 @@
 CVD TUBE FURNACE CONTROL — VERSION HISTORY
 Created by Zhikuan Zhang | December 2026
-Updated: December 7, 2026
+Updated: December 12, 2026
 
 Purpose
 Use this dated list to check which project was opened, what changed, and which
 checks still need completion. A checked item requires a recorded result; a
 planned feature or software command is not evidence of physical operation.
 
-PROJECT LOCATIONS
-Working project (unchanged):
-  C:\Users\Tube Furnace\Desktop\MoS2\04_HOLDBACK_UPDATE_v1.0\cvd-control\project\CVD_Control.lvproj
-Working Main: project\CVD_Control.vi
-Release/repository copy: C:\Users\Tube Furnace\Desktop\MoS2\05_GITHUB_RELEASE
-Before-edit backup and source hashes:
-  reports\v1.1.2-development.json
+CURRENT PROJECT
+  C:\Users\Tube Furnace\Desktop\MoS2\cvd-control\project\CVD_Control.lvproj
+Main: project\CVD_Control.vi
+Repository: https://github.com/Kwanic/CVD-Tube-Furnace-Control
+Current release identity: version 1.2 / annotated tag v1.2
+
+One checkout holds the current project. Previous application releases remain in
+Git tags/history rather than parallel working folders. Historical report names
+below identify dated evidence; private logs and development backups are not
+release assets.
 
 Every normal launch starts OFFLINE with hardware writes DISARMED. Connecting,
 arming writes and applying a recipe require the supervised operator workflow.
-Do not run development and production copies against the same equipment.
+Do not run multiple application instances against the same equipment.
+
+VERSION 1.2 — DECEMBER 12, 2026
+Changes
+- Optional Synchronize zones switch; saved Off. Matching active recipes with
+  sync Off recommend enabling it; mismatched/invalid recipes with On turn it
+  Off and explain the condition without starting or resuming equipment.
+- Checkpoint coordination in the existing serialized worker. An early zone
+  may HOLD while its partner catches up. Only algorithm-owned, freshly
+  acknowledged holds may automatically Resume. Stored pair/phase metadata
+  prevents a changed checkpoint from being silently reclassified.
+- Normalized matching covers stage count, active targets/rates/dwell milliseconds,
+  end action, minute units and holdback, excluding names, unused rows and MFC.
+- Manual temperature actions, edits, stale/unknown feedback and failed/timed-out
+  acknowledgements suspend coordination. Explicit Start both rearms it after
+  review. Disabling synchronization leaves an already held zone held.
+- Warning cards share geometry, text palette and secondary-button styling.
+  Corrected conditions cancel obsolete queued advice. Transient eight-second /
+  Dismiss behavior and persistent physical Turn On confirmation are preserved.
+- Retained real OPC/DAQ implementations, hardware mappings and recipe schema 2.
+  Native identity, recipe application metadata, README and screenshots are 1.2.
+- Consolidated to one current workspace project, with release history in Git.
+
+Recorded synchronization checks (December 11, 2026)
+[x] 85 pure reference checks: recipe matching, policy, runtime and checkpoints.
+[x] 135 native LabVIEW helper checks.
+[x] 18 actual-panel OFFLINE checks with synthetic 20 sccm feedback.
+[x] Zero physical equipment commands during development/testing.
+[x] 22 saved VIs reopen runnable (native state 1) in a fresh process.
+[x] All 17 original subVIs unchanged byte-for-byte.
+[x] CLI exit 0; no ordinary compiler errors.
+[ ] Clean graphics validation is false. 7,132 historical signatures remain:
+    7,131 match the latest baseline; one previously observed lifecycle finding
+    recurs. No previously unseen signature was found in that comparison.
+[ ] Locally supervised A2.68 ProgramState/HOLD phase verification.
+[ ] Actual acknowledgement timing and checkpoint alignment accuracy.
+
+Synchronization follows program checkpoints within polling/queue latency. It
+does not guarantee equal measured temperatures or simultaneous dwell clocks.
+Gas flow is unchanged. Phase masks were inferred from vendor MessageCentre
+metadata; unknown/combined values disable automatic coordination. Software
+Pause is not heater isolation. Physical process limits require local review.
+
+Evidence names
+  optional-sync-delivery.json
+  optional-sync-panel-tests.json
+  sync-native-parity.json
+  sync-cold-open.json
+  optional-sync-cli-summary.json
+Release: https://github.com/Kwanic/CVD-Tube-Furnace-Control/tree/v1.2
+
+PREVIOUS RELEASES — DATED HISTORY
 
 VERSION 1.1.2 — DECEMBER 7, 2026
 Validated with 66 hardware-boundary UI checks, 14 OFFLINE reminder/input checks,
@@ -133,5 +187,5 @@ HOW TO CHECK THE OPENED VERSION
 2. Confirm the LabVIEW VI path matches the intended project above.
 3. Read the matching dated README/CHANGELOG entry and validation report.
 4. Compare the recorded release identity with GitHub after publication.
-5. Keep older working copies and backups; do not infer the newest version from
-   a folder number or modification time alone.
+5. Use the one current checkout. Earlier application releases are retained by
+   Git tags; do not create another version folder or infer a release from its name.

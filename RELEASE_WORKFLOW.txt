@@ -1,31 +1,41 @@
-CVD CONTROL - RELEASE WORKFLOW
+CVD CONTROL — RELEASE WORKFLOW
 
-When Zhikuan Zhang explicitly requests a new version such as 1.2, prepare and
-publish that version to the same GitHub repository and update its README.
-
-1. Confirm the newest intended working project and preserve a complete backup.
-   Never stop a running equipment-control session or send equipment commands as
-   part of release preparation.
-2. Update VERSION, native window/footer/project version text, and the recipe
-   application version. Keep the recipe schema unchanged unless its format
-   actually changes and migration is implemented.
-3. Update CHANGELOG.md with the delivered behavior and relevant validation.
-   Update README.md and assets/front-panel.png so they describe the release.
-4. Package native project/runtime sources only. Exclude workstation aliases,
-   local state, measurements, private photographs/messages, credentials, backups
-   and development runtimes. Preserve required third-party copyright notices.
-5. Validate native compile state and a separate-process LabVIEW CLI check.
-   Test changed application behavior using mock command paths. Record material
-   hardware-verification limitations without claiming physical validation.
-6. Review the exact files and diff. Preserve the existing repository visibility.
-   Commit the release using Zhikuan Zhang's configured author identity, create
-   a new annotated version tag (for example v1.2), and push to the repository.
-   Never rewrite an existing published tag or force-push shared history.
-7. Confirm the uploaded files and rendered README screenshot, then report the
-   repository URL, version/tag and any remaining limitation.
-
-Use the project author's existing attribution and retain required third-party
-copyright notices.
-
+Canonical workspace project:
+  C:\Users\Tube Furnace\Desktop\MoS2\cvd-control\project\CVD_Control.lvproj
 Repository: https://github.com/Kwanic/CVD-Tube-Furnace-Control
 Visibility: private. Default branch: main.
+
+When Zhikuan Zhang requests a new version, update and publish this same checkout.
+Earlier releases remain in Git tags/history; do not create additional working,
+release or version directories in the workspace.
+
+1. Check the actual running VI/process and the user's existing authorization.
+   Never stop a live equipment-control session or send equipment commands as a
+   release step. Modify the current project only when its VI is stopped.
+2. Keep any needed recovery archive outside the active workspace rather than
+   leaving another selectable application version beside the current one.
+   Preserve experiment data, recipe history, documents, credentials and active
+   publisher dependencies when cleaning obsolete copies.
+3. Update VERSION, native Main title/footer/description, project metadata and
+   recipe application metadata. Change the recipe schema only when its format
+   actually changes and a migration is implemented.
+4. Update CHANGELOG.md and VERSION_HISTORY.txt with delivered behavior, dated
+   evidence and unresolved checks. Update README.md and assets/front-panel.png.
+   Captions must distinguish synthetic/offline captures from physical data.
+5. Preserve real backends and verified mappings. Test with simulated/mocked
+   boundaries, never physical heating, flow or programmer commands. Check native
+   runnable states, saved-file reopening and separate-process LabVIEW CLI.
+   Report ordinary compilation separately from drawing-heap/graphics findings;
+   an exit 0 with graphics findings is not a fully clean validation.
+6. Keep usable Python/Git tooling and paths when removing obsolete trees.
+   Package only application/runtime sources and reviewed screenshots. Exclude
+   measurements, local state, private photos/messages, credentials, backups and
+   development runtimes. Retain required third-party copyright notices.
+7. Review exact files, staged diff and checks. Preserve repository visibility.
+   Commit with Zhikuan Zhang's configured identity, create a new annotated tag
+   (for example v1.3), and push main and that tag. Never rewrite a published tag
+   or force-push shared history.
+8. Verify the remote commit/tag and README screenshot, then report the repository,
+   current project path, release identity and material remaining limitation.
+
+Latest release: v1.2 — December 12, 2026.

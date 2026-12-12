@@ -1,285 +1,200 @@
 # CVD Tube Furnace Control
 
-**Version 1.1.2 · LabVIEW 2026 · Created by Zhikuan Zhang · December 2026**
+**Version 1.2 · LabVIEW 2026 · Created by Zhikuan Zhang · December 2026**
 
-**Release 1.1.2 — December 7, 2026. Validated with mocked hardware; the real OPC and DAQ implementations are retained.**
+A two-zone furnace control panel with independent recipes, optional program synchronization, verified readback, measured gas-flow monitoring and named recipe storage.
 
-A two-zone tube furnace control panel with independent temperature recipes, verified parameter readback, measured gas-flow monitoring and named recipe storage.
+![Version 1.2 control panel](assets/front-panel.png)
 
-![CVD tube furnace control panel](assets/front-panel.png)
+*Offline interface test: temperatures are unavailable (NaN), and measured flow comes from a synthetic 20 sccm fixture. No equipment was connected or started by this test.*
 
-*Version 1.1.2 native panel in an isolated mock test. Displayed temperatures, flow and programmer states are test inputs; no equipment was connected or started.*
+## Location and project
 
-## Facility location
+The furnace is in the **NanoLab cleanroom (Nanofabrication Laboratory), Room 1003, Electrical and Computer Engineering Building (ECEB), University of Illinois Urbana-Champaign**. Address: **306 N. Wright St., Urbana, IL 61801**. References: [official ECE laboratory directory](https://ece.illinois.edu/academics/instructional-labs), [ECE Building information](https://ece.illinois.edu/about/buildings/ecebuilding).
 
-The furnace is located in the **NanoLab cleanroom (Nanofabrication Laboratory), Room 1003, Electrical and Computer Engineering Building (ECEB)** at the **University of Illinois Urbana-Champaign**.
+There is one active application checkout. In the laboratory workspace, open:
 
-**Address:** 306 N. Wright St., Urbana, IL 61801.
+```text
+C:\Users\Tube Furnace\Desktop\MoS2\cvd-control\project\CVD_Control.lvproj
+```
 
-Room and address references: [official ECE laboratory directory](https://ece.illinois.edu/academics/instructional-labs) and [ECE Building information](https://ece.illinois.edu/about/buildings/ecebuilding).
+Open `CVD_Control.vi` from that project. Future updates modify this same checkout; previous releases remain in Git tags and the [dated version history](VERSION_HISTORY.txt).
 
 ## Features
 
-- Independent left and right recipes, each with up to eight ramp/dwell stages.
-- Independent Run/Resume, Pause and Reset controls, with paired Start/Resume, Pause and End actions.
-- Per-zone state and ramp/dwell-pair feedback, plus an animated message naming the operation being processed.
+- Independent left/right recipes, each with up to eight ramp/dwell stages.
+- Optional checkpoint synchronization for matching temperature recipes.
+- Independent Run/Resume, Pause and Reset, plus paired Start/Resume, Pause and End.
 - Actual temperature, working setpoint, measured heating/cooling rate and history charts.
-- MFC flow requests in sccm and a separate measured-flow display.
-- Named Save/Load recipes with previous-file history.
-- Input limits, brief explanatory warnings and a separate physical Turn On confirmation.
-- An eight-second modeless advisory when fresh actual temperature exceeds a zone's current working setpoint by more than 20 °C.
-- Serialized hardware commands, fresh-data checks, readback verification and CSV recording.
+- Requested and measured MFC flow in sccm, with separate Apply flow control.
+- Named Save/Load recipes, planned profiles, input limits and verified parameter readback.
+- Consistent warning cards and a separate physical Turn On confirmation.
+- Serialized hardware commands, fresh-data checks, operation activity and CSV recording.
 
-Version 1.1.2 builds on the compact version 1.1 panel without changing its window size. It makes held programs and ongoing software operations clearer while preserving the real communication backends. See [CHANGELOG.md](CHANGELOG.md) for the dated release history.
+The real Eurotherm OPC and MFC/DAQ implementations are retained. Offline operation uses the existing mock command branches; it does not replace those implementations.
 
-## Project layout
+## Optional zone synchronization
 
-```text
-project/                    LabVIEW project and application VIs
-tools/recipe_store.py       Recipe validation and JSON storage
-tools/Run-Recipe-Store.cmd  Python launcher used by the native recipe adapter
-tools/mfc_feedback_acquire.py
-                            Read-only NI-DAQmx analog-input publisher
-assets/                    Control panel and isolated-test screenshots
-Start-MFC-Feedback.ps1      Start the independent input publisher
-Stop-MFC-Feedback.ps1       Request input-publisher shutdown
-Validate-Project.ps1        Separate-process LabVIEW CLI compile check
-```
+**Synchronize zones is Off by default.** Enabling it alone never starts or resumes equipment.
 
-```mermaid
-flowchart LR
-    UI[Front panel] -->|Request snapshot| Worker[Serialized command worker]
-    Worker --> Backends[Retained OPC and DAQ output VIs]
-    Inputs[Read-only OPC and MFC input snapshot] --> Monitor[Monitoring and analysis]
-    Monitor --> UI
-    Monitor --> CSV[CSV recording]
-```
-
-The real communication modules are retained. Offline operation uses the application's mock command branches; it does not substitute simulated code for the real backends.
-
-## Requirements
-
-- Windows with **LabVIEW 2026, 32-bit**.
-- NI-DAQmx support for the configured USB-6008.
-- Eurotherm iTools and the configured `Eurotherm.ModbusServer.1` OPC server.
-- Python 3 for recipe storage and the independent MFC feedback publisher. These scripts use only the standard library; validation used Python 3.14.
-- For MFC input acquisition, Python must be able to load the installed NI-DAQmx `nicaiu.dll` with matching bitness.
-
-LabVIEW, NI drivers, iTools and Python are installed separately. Development tools and their bundled runtimes are not required to open the application project.
-
-### Python selection
-
-The supplied launchers try these locations in order:
-
-1. The executable path in the `CVD_PYTHON` environment variable.
-2. The existing adjacent `labview-automation/runtime/python/python.exe`, if present.
-3. The Windows `py -3` launcher.
-4. `python.exe` on `PATH`.
-
-For an explicit interpreter, set the environment variable before opening LabVIEW or starting the publisher:
-
-```powershell
-$env:CVD_PYTHON = 'C:\Path\To\Python\python.exe'
-```
-
-That assignment affects the current PowerShell session and its child processes. Launch LabVIEW from that session, or set `CVD_PYTHON` as a Windows user environment variable and restart LabVIEW.
-
-On a different workstation, select this checkout's `runtime/mfc-feedback.tsv` and a suitable CSV destination in the panel. Saved workstation paths are not automatically valid on another PC.
-
-## Hardware configuration
-
-These mappings describe the existing installation. Confirm them against NI MAX, iTools and the physical wiring before enabling writes on another computer.
-
-| Function | Configured interface |
+| Recipe and switch | Behavior |
 |---|---|
-| Left Eurotherm zone | `COM4.ID001-3204` |
-| Right Eurotherm zone | `COM4.ID002-3204` |
-| OPC server | `opc://localhost/Eurotherm.ModbusServer.1/` |
-| MFC setpoint output | `Dev1/ao1`, 0–5 V |
-| MFC measured-flow input | `Dev1/ai0`, differential AI0/AI4 |
-| Configured MFC scaling | 0–5 V corresponds to 0–500 sccm: **100 sccm/V** |
+| Matching active recipes, switch Off | An advisory recommends enabling synchronization; independent operation remains available. |
+| Different or invalid active recipes, switch On | The switch turns Off and explains the mismatch. |
+| Matching recipes, switch On, successful Start both | Coordination begins after fresh RUN acknowledgements from both controllers. |
+| Manual Pause/Run/Reset, edits or invalid feedback | Coordination suspends. Review both states and use explicit Start both to rearm it. |
 
-The scaling reflects the configured 500 sccm MFC. Gas calibration and actual flow accuracy require independent verification. Software does not infer chamber pressure from MFC flow.
+Matching compares active stage count, targets, ramp rates, dwell durations after millisecond conversion, end action, minute units and dwell tolerance. It tolerates representation noise and ignores recipe names, the shared MFC request and unused rows.
 
-## Open and review offline
+The algorithm runs in the **existing serialized worker**. It checks fresh PV, working setpoint, programmer status, ramp/dwell pair and phase. An early zone can HOLD at a checkpoint while its partner catches up. Automatic Resume requires a HOLD requested by the coordinator, a newer valid acknowledgement, and consistent requested pair/phase metadata. Manual pauses are never automatically released.
 
-1. Open `project/CVD_Control.lvproj`, then `CVD_Control.vi`.
-2. With the VI stopped, leave **Connect before Run** and **Arm hardware writes** off.
-3. Run the VI with LabVIEW's Run arrow. Confirm the transport shows **OFFLINE / MOCK**.
-4. Review recipe editing, Save/Load, warning messages and paired command handling.
+Dwell readiness uses the configured holdback band; zero disables that PV-band test. Disabling synchronization leaves an already held program held. Use its Resume button after reviewing the state. Gas flow is unchanged.
 
-Each launch starts offline and with hardware writes disarmed. The local working project remains at `04_HOLDBACK_UPDATE_v1.0/cvd-control/project/CVD_Control.lvproj`; this repository is the release copy.
+This aligns program checkpoints within polling and queue latency. It does **not** make measured temperatures identical, provide simultaneous triggering, or reset native dwell countdowns to a common origin.
 
-Offline controller temperatures remain unavailable rather than displaying an invented temperature. The independent MFC input publisher can still supply live, read-only input feedback when it is running and its snapshot file is selected. Do not start a second publisher for a channel already in use.
+![Synchronization recipe warning](assets/synchronization-warning.png)
+
+*The mismatch advisory uses the same card format as input and temperature notices. This is an offline test with synthetic flow feedback.*
 
 ## Recipe workflow
 
 **Load → Edit → Apply & check → Run**
 
-1. Enter a recipe name and choose **Save recipe**, or select a saved file and choose **Load recipe**.
-2. Review both zones' target temperatures, ramp rates, dwell times, end actions and dwell tolerances.
-3. Use **+ Stage** and **− Last stage** to change the stage count. Unused trailing targets are normalized to the last active target; their ramp and dwell values are zeroed.
-4. During supervised hardware use, connect for read-only monitoring and compare fresh panel temperatures with the physical controllers. Confirm approved process limits before arming writes.
-5. Use **Apply & check** for each zone. One queued transaction checks the temperature recipe and then writes/checks its captured dwell tolerance. Wait until the gray bar below each zone's temperature readings says **Ready to run**. If it remains unverified, read the operation message at the bottom of the panel; do not repeatedly press Start. Loading a file alone does not apply parameters or start equipment.
-6. Select an individual Run or **Start both**. The first Start requires a separate confirmation that the furnace's physical **Turn On** step was completed in the approved equipment startup sequence. Software cannot sense the switch position.
-7. Apply gas-flow requests separately with **Apply flow**.
+1. With the VI stopped, review the connection selection. Saved defaults leave **Connect before Run**, **Arm hardware writes** and **Synchronize zones** off. Run with LabVIEW's arrow to inspect **OFFLINE / MOCK** operation.
+2. Load a named recipe or edit both zones. Use **+ Stage** / **− Last stage** as needed. Unused trailing targets are normalized to the last active target; their ramp and dwell values are zeroed.
+3. To switch from offline inspection to supervised hardware use, Close UI first. With the VI stopped, select Connect before Run, then run the VI for read-only monitoring. Follow the approved physical startup sequence and compare fresh panel temperatures with the physical controllers before arming writes.
+4. **Apply & check** each zone. Wait for the relevant bars below the readings to say **Ready to run**. Loading alone does not apply settings or start equipment. On failure, review the bottom operation message before retrying.
+5. For matching recipes, optionally enable **Synchronize zones**, then use **Start both**. Use independent controls when separate timing is intended.
+6. The first temperature Start requires confirmation that the physical **Turn On** step was completed in the approved sequence. Software cannot sense the switch position. Cancel sends no Start.
+7. Apply shared gas-flow requests separately with **Apply flow**.
 
-### Pause and resume
+![First-start confirmation](assets/start-confirmation.png)
 
-- **Pause left/right** sends HOLD to the selected zone; the other zone continues independently. Wait for the selected zone's polled state to show **PAUSED (HOLD)**; its Run button then says **Resume left/right**.
-- **Resume** uses the existing controller RUN command and continues the held program with its retained dwell progress. It does not reload the recipe or restart the dwell from its beginning. Time spent in HOLD extends the wall-clock experiment duration.
-- **Resume both** appears only when both zones have fresh, healthy HOLD readbacks. Otherwise the paired button says **Start both**; use the individual Resume button when only one zone is held.
-- The displayed pair is the controller's ramp/dwell **pair**, not a separate ramp-versus-dwell segment counter. Each zone progresses independently.
-- A rotating activity symbol and adjacent message identify the worker's current operation, such as applying/checking a recipe, reading controller settings, saving/loading a recipe, or sending a Start/Resume request. They indicate software activity, not heater power, process completion or a cooling ETA.
-- Pause and End remain visible during software activity. Commands are serialized; a pending or already executing operation may finish before another request takes effect. Follow the operation message and fresh controller readbacks rather than assuming a click has reached the controller. Busy-worker Pause/End acceptance was not established by the 66-check UI run.
+*This confirmation remains until Confirm or Cancel. The test used Cancel and issued no equipment command.*
 
-Recipes are stored under **`C:\CVD_Recipes`** as `.cvdrecipe.json` files. Saving an existing name retains the previous file in `history/`. The file schema remains version 2 and stores recipe values, not write arming, channel addresses or runtime state.
+Recipes are stored under **`C:\CVD_Recipes`** as `.cvdrecipe.json`. Saving an existing name retains its previous file in `history/`. The file schema remains **version 2**; application metadata is **1.2**. Recipes do not store write arming, hardware addresses or synchronization session/ownership state.
 
-Paired commands are sent sequentially. They do not provide simultaneous hardware triggering. RampEv/DwellEv are controller event-output flags, not stage-enable controls, and are not used to terminate a recipe.
+### Pause and feedback
 
-## Entry limits and warnings
+- **Pause left/right** sends HOLD to the selected programmer. Wait for its fresh **PAUSED (HOLD)** readback; Run then changes to **Resume**.
+- Resume uses the existing RUN command and retained dwell progress. It does not reload the recipe or restart the dwell. HOLD extends wall-clock experiment duration.
+- Paired Resume appears only when both zones have fresh HOLD readbacks. A manual temperature action suspends synchronization; explicit Start both rearms it after review.
+- The pair number identifies a ramp/dwell **pair**, not its current phase. Synchronization reads phase separately.
+- The rotating activity display describes software work, not heater power or cooling time.
+- Commands are serialized. An in-flight operation may finish before a later Pause, End or Cancel request. Follow operation messages and fresh readbacks.
+
+RampEv/DwellEv are event-output flags, not stage-enable switches or recipe terminators.
+
+## Limits and warning cards
 
 | Setting | Application behavior |
 |---|---|
-| Target temperature | Finite value; hardware Apply/Start also require fresh controller setpoint limits and a target within those bounds. |
-| Ramp rate | **0–5 °C/min**. Zero is an immediate setpoint step and produces a warning. |
+| Target | Finite; hardware Apply/Start also require fresh controller setpoint bounds. Those bounds do not certify the tube rating. |
+| Ramp | **0–5 °C/min**. Zero creates an immediate setpoint step and warns. |
 | Dwell | **0–5999 minutes**. Zero skips the timed dwell. |
-| Dwell tolerance / holdback | **0 = Off**, or **1–3000 °C**. This is the parameter range, not a recommended process tolerance. |
-| MFC request | **0–500 sccm**. A positive value below 10 sccm warns that it is below the rated control range and may command valve off. |
-| Stage count | Whole number from **1 to 8** per zone. |
-| End action | **DWEL**, **SP2** or **RES**. OFF and CHN are not supported operator choices. |
+| Holdback / dwell tolerance | **0 = Off**, or **1–3000 °C**. This is the supported range, not a recommended tolerance. |
+| MFC request | **0–500 sccm**. Positive requests below 10 sccm warn that they are outside the rated control range and may command valve off. |
+| Stage count | Whole number **1–8** per zone. |
+| End action | **DWEL**, **SP2** or **RES**. OFF and CHN are not operator choices. |
 
-Invalid numeric edits restore the previous value. Their warning card can be dismissed immediately or hides after eight seconds. Acquisition, Pause and End remain responsive. A rejected recipe edit conservatively requires another Apply & check.
+Invalid numeric edits restore the previous value and conservatively require Apply & check again. Input, synchronization and temperature notices share a consistent card geometry, text palette and secondary-button style. Transient cards hide after eight seconds or Dismiss; corrected conditions cancel obsolete queued advice. Physical Turn On confirmation remains until Confirm/Cancel. Recipe edits/loading cancel an unconfirmed Start.
 
-The physical Turn On reminder remains until Confirm or Cancel; it never times out or acknowledges itself. Recipe edits and loading cancel an unconfirmed Start. Apply and Start also validate complete snapshots so an invalid value cannot bypass checks merely by being loaded from a file.
+During an active programmer state, fresh actual temperature **more than 20 °C above the current working setpoint** produces an advisory once per excursion. At SP 30 °C, exactly 50 °C does not warn; above 50 °C does. The reference follows programmed ramps. Stale/invalid data do not produce a temperature-deviation notice. **This advisory does not stop heating or gas flow.**
 
-During RUN, HOLD or END, an eight-second modeless warning card appears when a zone's fresh actual temperature is **more than 20 °C above the controller's current working setpoint**. The reference follows the programmed heating and cooling ramps. With a 30 °C working setpoint, exactly 50 °C does not warn; temperatures above 50 °C do. The card displays actual temperature, working setpoint and difference, combines both zones when needed, and appears once per excursion. It can be dismissed or hides after eight seconds. Internal warning flags remain hidden; the operator-facing notice is this card. **This warning does not stop heating or gas flow.** Invalid or stale measurements do not trigger a temperature-deviation notice; communication health must be checked separately.
+A falling setpoint does not provide active refrigeration; natural cooling can be slower than the requested ramp. The local quick start limits ramps to 5 °C/min. The TFM family manual's stated 3 PSI tube warning does not define the pressure reference; the installation's 0.5 PSI relief setting is operator-reported and needs a verified record. Neither value is a recommended operating setpoint. Pressure monitoring and relief are physical equipment, not software interlocks. Tube ratings, purge conditions and safe unload temperature require verified laboratory records.
 
-A falling setpoint does not provide active refrigeration. Natural cooling can be slower than the requested cooling ramp. Controller setpoint bounds do not establish the installed furnace or tube's approved temperature rating.
+## Hardware and requirements
 
-### Physical operating limits
+| Function | Existing configuration |
+|---|---|
+| Left zone | `COM4.ID001-3204` |
+| Right zone | `COM4.ID002-3204` |
+| OPC server | `opc://localhost/Eurotherm.ModbusServer.1/` |
+| MFC setpoint output | `Dev1/ao1`, 0–5 V |
+| Measured-flow input | `Dev1/ai0`, differential AI0/AI4 |
+| Configured scaling | 0–5 V = 0–500 sccm; **100 sccm/V** |
 
-The supplied local furnace quick start limits ramps to **5 °C/min**; the application follows that rule. Higher-rate examples in the generic TFM family manual do not approve them for this installation.
+Confirm these mappings against NI MAX, iTools and wiring before hardware use on another PC. Gas calibration and flow accuracy need independent verification; flow does not establish chamber pressure.
 
-The TFM family manual (Rev. F, May 24, 2024, p.17) warns that heating sealed gas can raise pressure and that pressure above its stated **3 PSI** limit can crack the tube. That page does not define the pressure reference. The installation's **0.5 PSI** relief setting is operator-reported and requires its own inspection and rating record; neither number is a recommended operating setpoint. The pressure gauges and relief are physical equipment, not software interlocks.
+Requirements: Windows, **LabVIEW 2026 32-bit**, NI-DAQmx for the configured USB-6008, Eurotherm iTools with `Eurotherm.ModbusServer.1`, and Python 3. Scripts use the standard library; validation used Python 3.14. Input acquisition requires Python able to load the installed `nicaiu.dll` with matching bitness.
 
-The exact installed tube dimensions, temperature-dependent pressure/vacuum ratings, approved purge conditions and safe unload temperature still require the laboratory's verified equipment records. Controller ranges and a completed software recipe do not establish those limits.
+Launchers try `CVD_PYTHON`, an adjacent `labview-automation/runtime/python/python.exe`, `py -3`, then `python.exe` on PATH. For an explicit interpreter:
 
-## MFC feedback
+```powershell
+$env:CVD_PYTHON = 'C:\Path\To\Python\python.exe'
+```
 
-Start the independent read-only publisher only after confirming that no other task is using the input channel:
+Launch LabVIEW from that session, or set the Windows user variable and restart LabVIEW. On another PC, select its checkout's snapshot and CSV paths; saved workstation paths are not portable configuration.
+
+## Input monitoring, logging and shutdown
+
+The independent publisher acquires measured flow without writing analog outputs. Start it only after confirming that another reader is not using the channel:
 
 ```powershell
 .\Start-MFC-Feedback.ps1
 ```
 
-Select its `runtime/mfc-feedback.tsv` snapshot in the panel. A green input-fresh indicator means a successful recent acquisition; it does not validate gas calibration. Missing, failed or stale input produces an unavailable measurement rather than a retained old value.
+Select its `runtime/mfc-feedback.tsv`. Green input-fresh means recent successful acquisition, not calibration verification. Missing, failed or stale input is unavailable. Request shutdown with `Stop-MFC-Feedback.ps1`; **Close UI** does not stop this separate publisher. Do not start a second publisher for a channel already in use.
 
-Request publisher shutdown with:
+Choose an experiment name and CSV destination, then enable **Record CSV**. Existing columns include timestamps, session elapsed time, temperatures and **commanded** flow/voltage. The measured-flow chart is separate; measured flow and chamber pressure are not substituted into those CSV columns.
 
-```powershell
-.\Stop-MFC-Feedback.ps1
-```
+Pause holds a programmer; End/Reset returns it to normal control. Cancel pending clears queued requests; an executing operation may finish. These controls and Close UI do not isolate heater power or gas. A zero MFC request is not leak-tight isolation. Follow the approved physical shutdown procedure.
 
-This releases the input task and does not change analog outputs. **Close UI** stops the LabVIEW application, not the independent publisher.
+## Validation and remaining checks
 
-## Recording and shutdown
-
-Choose an experiment name and CSV destination, then enable **Record CSV**. The existing CSV includes timestamps, session elapsed time, temperatures and **commanded** gas flow/voltage. The visible measured-flow chart is separate; measured flow and chamber pressure are not substituted into those existing CSV columns.
-
-Pause holds the temperature programmer. End/Reset returns it to normal control. **Cancel pending** clears queued requests; an operation already in progress may finish. These controls and Close UI do not isolate heater power or gas, and a zero MFC request is not leak-tight isolation. Follow the laboratory's approved physical shutdown procedure.
-
-## Validation status
-
-### Version 1.1.2 release checks
-
-The application passed **66 native UI checks**, **14 OFFLINE reminder/input checks** and **11 pure state/freshness cases**. The final saved artifact was compiled in a fresh copy after startup-default cleanup, then copied byte-for-byte into the same stopped working project. Automated tests used mocked boundaries and sent no equipment commands.
+Version 1.2 includes synchronization changes validated on December 11, 2026. Automated tests used OFFLINE transport and synthetic/mocked feedback, with **zero physical equipment commands**.
 
 | Check | Result |
 |---|---|
-| Native compilation of the recovered application | Runnable compile state **1** |
-| Pure program-state/freshness decision logic | **11 cases passed** |
-| Native panel, events and queue with mocked boundaries | **66 checks passed** |
-| Independent and paired Pause/Resume routing | Passed; no recipe backend calls or changes to the 16 dwell fields; tested session-clock origins retained |
-| Confirmed HOLD captions | Passed for left, right and both; unhealthy/stale HOLD and unknown state 4 suppress Resume |
-| Operation-specific activity display | Passed for controller reads, Apply, mocked Save/Load and controlled file failure; an idle worker does not keep spinning during RUN |
-| Current +20 °C advisory checks | Passed: strict 50/51 °C boundary at SP 30 °C, combined card, SP 32 °C recovery and rearming |
-| First-Start reminder and entry-limit followup | **14 checks passed**: left/right/both confirmation gates, cancellation, paired mock Start, session reset, clean Close, ramp 6 rejection and ramp 0 STEP explanation |
-| Warning-card dismissal/expiry | Earlier regressions below; not repeated in the current 80 UI checks |
-| Pause/End request acceptance while worker busy | Not established by this UI run; use operation messages and polled readbacks |
-| Recovered fresh-copy LabVIEW CLI compile | Exit **0**; **0 ordinary compiler errors** |
-| Graphics comparison against the prior baseline | **7,131 inherited signatures**, **0 additional signatures**; clean graphics validation remains false |
-| Screenshot inspection | Passed for mock HOLD/Resume, activity ring, warning and all eight recipe rows |
-| Final saved artifact CLI check | Exit **0**, no ordinary compiler errors; **7,131 inherited graphics signatures, 0 additional** |
-| Working project | Validated Main reloaded while stopped; offline and writes disarmed. All **17 existing subVIs unchanged** |
-| Release identity | Annotated tag **`v1.1.2`**; previous tags and history retained |
-| Physical furnace, gas and process validation | Not performed by automated tests |
+| Offline recipe, policy, runtime and checkpoint tests | **85 passed** |
+| Native helper parity and request/acknowledgement checks | **135 passed** |
+| Actual panel/events with OFFLINE transport and synthetic 20 sccm input | **18 passed** |
+| Saved VIs reopened in a fresh process | **22 runnable VIs**, native state **1** |
+| Original subVIs | All **17 unchanged** byte-for-byte |
+| LabVIEW CLI | Exit **0**, **0 ordinary compiler errors** |
+| Graphics validation | **7,132 historical signatures remain; clean graphics validation is false** |
+| Physical synchronization / furnace performance | Pending locally supervised validation |
 
-### Editor recovery and compile limits
+Of the graphics signatures, 7,131 match the latest baseline. The remaining lifecycle Flat Sequence finding also occurs in earlier records; no previously unseen signature was found in that comparison. This is a functional compile with unresolved drawing-heap findings, **not** a fully clean diagram-integrity result.
 
-After an internal editor failure during development, the candidate was restored from the unchanged source and regenerated using bounded scripting coordinates. Auto Grow was disabled with the class-appropriate **AutoSize To Fit Contents?** property before adding objects, preserving the existing frame geometry. The recovered application returned to native runnable state **1**.
+The A2.68 phase interpretation (mask 1 ramp, mask 2 dwell) was inferred from vendor MessageCentre metadata. Unknown/combined phase values suspend coordination. Confirm actual phase/HOLD behavior, acknowledgement timing and checkpoint alignment during supervised device validation. Software checks do not certify furnace safety or process performance.
 
-The subsequent compile-only check ran in a fresh copy and separate LabVIEW process without running the application. CLI exit **0** and zero ordinary compiler errors are supported by the report. It still reported **7,131 inherited `BDHP {graphics} (0x80)` signatures**, with zero additional signatures relative to the comparison baseline. This is a completed functional compile check with unresolved graphics findings; **a fully clean CLI result is not claimed**. The final saved artifact was checked again after startup-default cleanup with the same result: CLI exit 0, zero ordinary errors and zero additional graphics signatures.
+Earlier evidence belongs to its dated release: 1.1.2 recorded 66 mocked UI checks, 14 reminder/input checks and 11 pure state cases. [CHANGELOG.md](CHANGELOG.md) and [VERSION_HISTORY.txt](VERSION_HISTORY.txt) retain that history; these counts are not added to the current results.
 
-The 66-check UI run issued **zero hardware calls**, **zero recipe-filesystem calls** and **zero production-control writes**. Pinned source and staged VI hashes remained unchanged. Save/Load checks exercised the real event/queue handling against a pure file-adapter mock; earlier disk-storage checks are listed separately below.
-
-### Earlier regression evidence
-
-The following results were recorded before final version 1.1.2 validation. They are historical evidence and are separate from the current release checks above:
-
-| Check | Result |
-|---|---|
-| Pure numeric validation | 77 cases / 287 assertions |
-| Complete recipe validation | 60 cases / 220 assertions |
-| Actual panel and queue using mocks | 19 checks |
-| First-Start reminder regression | 15 checks |
-| Save/Load, stage editing, paired commands and views | 20 checks |
-| Recipe Save/Load through the relative-path launcher | 14 checks |
-| Actual hardware-mode Apply branch in an isolated copy with mocked OPC/DAQ boundaries | **87 checks passed**: 76 transaction checks and 11 disarm/readiness followup checks |
-| Earlier development working-setpoint warning logic | **23 tests passed** |
-| Temperature-warning display in the actual panel with mocked OPC/DAQ/feedback boundaries | **10 checks passed**: threshold, display, expiry, rearming, combined notices and Start-reminder deferral |
-| Working-setpoint tracking and programmer-state warning gates in the mocked panel | **9 checks passed**, including changing the reference without changing actual temperature |
-| Prior native compiler check | No reported compile errors |
-| Separate-process LabVIEW CLI check | Compilation completes; strict fresh-path graphics validation reports `BDHP {graphics} (0x80)` warnings. The same warning class exists in the pre-fix backup. |
-
-Automated application tests used mocked command paths and issued no physical heating, gas-flow or programmer commands. This is a compilable application for **supervised hardware validation**, not a certification of furnace safety or process performance. There is no software pressure interlock because no pressure sensor is configured in this project.
-
-The 87 Apply checks exercised the actual hardware-mode control flow in an isolated Main copy with native mocked communication boundaries. They verified both visible **Ready to run** bars, repeated Apply, independent zone tolerances, failed write/readback handling, mid-transaction disarming and recovery. All 17 original subVIs remain unchanged; the production communication implementations are retained.
-
-**Known limitation:** fresh-load drawing-heap findings remain unresolved after the recovery. The recovered version 1.1.2 compile introduced no additional graphics signatures, but the inherited findings still prevent a clean graphics-validation pass. Final artifact compilation is recorded above; supervised equipment verification remains required.
-
-![Both Ready to run bars during an isolated mock communication test](assets/apply-verification-mock.png)
-
-*Mock test only: the displayed 20 °C values are test inputs. No equipment was connected or started by this test.*
-
-### Version 1.1.2 panel views
-
-All captures below are from the audited mock project. They show test inputs and do not document physical equipment operation.
-
-![Independent Pause and Resume feedback](assets/pause-resume-mock.png)
-
-*Fresh HOLD readbacks change Run to Resume. Each zone retains its own timing.*
-
-![Operation-specific loading indicator](assets/operation-busy-mock.png)
-
-*The rotating ring names the active software request; it is idle while a controller simply remains in RUN or HOLD.*
-
-![Working-setpoint temperature warning](assets/temperature-warning-mock.png)
-
-*Advisory test: 51 °C actual versus 30 °C working SP. This notice does not stop heating.*
-
-The [eight-stage view](assets/eight-stages-mock.png) confirms that all recipe rows remain available. The stopped working copy saves the operator's two-stage recipe with monitoring unavailable and writes disarmed until the supervised connection workflow is followed.
-
-To repeat the compile-only check with LabVIEW and its CLI installed:
+For a separate-process compile-only check:
 
 ```powershell
 .\Validate-Project.ps1
 ```
 
-The script opens a separate compile-only LabVIEW process, leaves other LabVIEW sessions alone, and does not run the application or contact equipment.
+The checker does not run the application or contact equipment. Its strict result can fail on documented graphics findings even when functional compilation succeeds.
 
-## Releases
+## Project layout and releases
 
-`VERSION` records the application version. [CHANGELOG.md](CHANGELOG.md) records each release by date and distinguishes pending changes from completed validation. The [checkable version history](VERSION_HISTORY.txt) is included here and beside the local working project. [Browse version 1.1.2](https://github.com/Kwanic/CVD-Tube-Furnace-Control/tree/v1.1.2). Future requested releases update the native version text, recipe application metadata, README, screenshot and changelog before validation and publication.
+```text
+project/                    LabVIEW project and 22 application VIs
+assets/                     Reviewed interface screenshots
+runtime/                    Local snapshots (not committed)
+logs/                       Local experiment records (not committed)
+tools/recipe_store.py        Named JSON recipe storage
+tools/Run-Recipe-Store.cmd   Python launcher used by the native adapter
+tools/mfc_feedback_acquire.py
+                            Independent read-only input publisher
+Start-MFC-Feedback.ps1       Start the input publisher
+Stop-MFC-Feedback.ps1        Request input-publisher shutdown
+Validate-Project.ps1         Separate-process CLI compile check
+```
 
-Created by **Zhikuan Zhang**, December 2026.
+```mermaid
+flowchart LR
+    UI[Front panel] -->|Captured requests| Worker[Serialized worker and optional checkpoint coordinator]
+    Inputs[Read-only OPC and input snapshot] --> Feedback[Fresh status, pair, phase, temperature and SP]
+    Feedback --> UI
+    Feedback --> Worker
+    Worker --> Backends[Retained OPC and DAQ output VIs]
+    Feedback --> CSV[CSV recording]
+```
+
+[Browse v1.2](https://github.com/Kwanic/CVD-Tube-Furnace-Control/tree/v1.2). Requested releases update this same checkout, native identity, recipe application metadata, README, screenshots and changelog, then receive a new Git tag. Old project folders are not needed to retain release history.
+
+Created by **Zhikuan Zhang**, December 2026. **Dane Sievers** assembled the furnace's gas and vacuum plumbing.
