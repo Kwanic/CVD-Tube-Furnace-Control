@@ -3,15 +3,17 @@ CVD CONTROL — RELEASE WORKFLOW
 Canonical workspace project:
   C:\Users\Tube Furnace\Desktop\MoS2\cvd-control\project\CVD_Control.lvproj
 Repository: https://github.com/Kwanic/CVD-Tube-Furnace-Control
-Visibility: private. Default branch: main.
+Visibility: public (verified December 12, 2026); preserve the existing setting.
+Default branch: main.
 
 When Zhikuan Zhang requests a new version, update and publish this same checkout.
 Earlier releases remain in Git tags/history; do not create additional working,
 release or version directories in the workspace.
 
-1. Check the actual running VI/process and the user's existing authorization.
-   Never stop a live equipment-control session or send equipment commands as a
-   release step. Modify the current project only when its VI is stopped.
+1. The user authorizes stopping the running latest LabVIEW VI before in-place
+   changes. Identify that VI, shut down its UI cleanly and preserve saved work.
+   This permission does not authorize physical heater, gas or controller-program
+   commands. Stopping the UI does not isolate equipment. Edit the stopped VI.
 2. Keep any needed recovery archive outside the active workspace rather than
    leaving another selectable application version beside the current one.
    Preserve experiment data, recipe history, documents, credentials and active
