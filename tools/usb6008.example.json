@@ -1,0 +1,24 @@
+{
+  "device_serial_number": null,
+  "pressure": {
+    "enabled": false,
+    "model": null,
+    "channel": null,
+    "wiring_and_calibration_verified": false,
+    "voltage_low_V": null,
+    "voltage_high_V": null,
+    "pressure_at_low": null,
+    "pressure_at_high": null,
+    "unit": null,
+    "reference": null
+  },
+  "valve": {
+    "enabled": false,
+    "model": null,
+    "channel": null,
+    "voltage_input_and_wiring_verified": false,
+    "startup_and_signal_loss_verified": false,
+    "command_min_V": null,
+    "command_max_V": null
+  }
+}

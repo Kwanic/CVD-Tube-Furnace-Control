@@ -4,6 +4,14 @@ $runtimePath = Join-Path $PSScriptRoot 'runtime'
 $readerScript = Join-Path $PSScriptRoot 'tools\mfc_feedback_acquire.py'
 $statusPath = Join-Path $runtimePath 'mfc-feedback-status.json'
 
+# Dev1 permits only one input reader. Keep any existing publisher intact.
+$publisher = Get-CimInstance -ClassName Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe'" |
+    Where-Object { $_.CommandLine -match '(^|[\\/\s"])mfc_feedback_acquire\.py(?=\s|"|$)' } |
+    Select-Object -First 1
+if ($publisher) {
+    throw ('An input publisher is already running (PID ' + $publisher.ProcessId + '). Keep only one active publisher for Dev1.')
+}
+
 if (Test-Path -LiteralPath $statusPath) {
     $readerStatus = Get-Content -LiteralPath $statusPath -Raw | ConvertFrom-Json
     if ($readerStatus.pid -and (Get-Process -Id $readerStatus.pid -ErrorAction SilentlyContinue)) {
@@ -38,7 +46,8 @@ if ($PythonPath) {
 }
 
 New-Item -ItemType Directory -Path $runtimePath -Force | Out-Null
-$arguments = $pythonPrefix + '-I -X utf8 "' + $readerScript + '"'
+$arguments = $pythonPrefix + '-I -B -X utf8 "' + $readerScript + '"'
 Start-Process -FilePath $pythonExecutable -ArgumentList $arguments -WorkingDirectory $PSScriptRoot -WindowStyle Hidden
-Write-Output 'Started the read-only Dev1/ai0 differential input publisher. Analog outputs are unchanged.'
-Write-Output ('Feedback snapshot: ' + (Join-Path $runtimePath 'mfc-feedback.tsv'))
+Write-Output 'Started the read-only MFC publisher. A commissioned pressure channel shares the same input task.'
+Write-Output ('MFC feedback snapshot at ' + (Join-Path $runtimePath 'mfc-feedback.tsv'))
+Write-Output ('Pressure feedback snapshot at ' + (Join-Path $runtimePath 'pressure-feedback.tsv'))

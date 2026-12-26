@@ -1,7 +1,7 @@
 CVD CONTROL — RELEASE WORKFLOW
 
 Canonical workspace project:
-  C:\Users\Tube Furnace\Desktop\MoS2\cvd-control\project\CVD_Control.lvproj
+  C:\Users\Tube Furnace\Desktop\MoS2\cvd-control-next\project\CVD_Control.lvproj
 Repository: https://github.com/Kwanic/CVD-Tube-Furnace-Control
 Visibility: public (verified December 12, 2026); preserve the existing setting.
 Default branch: main.
@@ -35,9 +35,11 @@ release or version directories in the workspace.
    development runtimes. Retain required third-party copyright notices.
 7. Review exact files, staged diff and checks. Preserve repository visibility.
    Commit with Zhikuan Zhang's configured identity, create a new annotated tag
-   (for example v1.3), and push main and that tag. Never rewrite a published tag
+   (for example v2.1), and push main and that tag. Never rewrite a published tag
    or force-push shared history.
 8. Verify the remote commit/tag and README screenshot, then report the repository,
    current project path, release identity and material remaining limitation.
 
-Latest release: v1.2 — December 12, 2026.
+Latest release: v2.0 — December 26, 2026.
+Keep the expected title in tools/start_monitor.py and its tests in sync with the
+native VI. Check the desktop launcher with -DryRun before distributing it.

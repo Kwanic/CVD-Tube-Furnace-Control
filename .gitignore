@@ -1,6 +1,7 @@
 # LabVIEW workstation state and local addresses
 *.aliases
 *.lvlps
+*.lvprojstate
 *.lck
 *.lvbitx
 *.user
@@ -15,6 +16,7 @@
 /backups/
 /backup/
 /reports/
+/dist/
 *.log
 *.tmp
 .env

@@ -1,6 +1,6 @@
 CVD TUBE FURNACE CONTROL — VERSION HISTORY
 Created by Zhikuan Zhang | December 2026
-Updated: December 12, 2026
+Updated December 26, 2026
 
 Purpose
 Use this dated list to check which project was opened, what changed, and which
@@ -8,19 +8,43 @@ checks still need completion. A checked item requires a recorded result; a
 planned feature or software command is not evidence of physical operation.
 
 CURRENT PROJECT
-  C:\Users\Tube Furnace\Desktop\MoS2\cvd-control\project\CVD_Control.lvproj
+  C:\Users\Tube Furnace\Desktop\MoS2\cvd-control-next\project\CVD_Control.lvproj
 Main: project\CVD_Control.vi
 Repository: https://github.com/Kwanic/CVD-Tube-Furnace-Control
-Current release identity: version 1.2 / annotated tag v1.2
+Current release identity: version 2.0 / annotated tag v2.0
 
 One checkout holds the current project. Previous application releases remain in
 Git tags/history rather than parallel working folders. Historical report names
 below identify dated evidence; private logs and development backups are not
 release assets.
 
-Every normal launch starts OFFLINE with hardware writes DISARMED. Connecting,
-arming writes and applying a recipe require the supervised operator workflow.
+Opening the saved VI manually defaults to OFFLINE. The Windows launcher
+starts a stopped VI as a connected read-only monitor. Both paths start with
+hardware writes DISARMED. Existing sessions keep their current state.
 Do not run multiple application instances against the same equipment.
+
+VERSION 2.0    DECEMBER 26, 2026
+
+[x] Added Start CVD Control.cmd and Start-CVD.ps1. The launcher opens NI MAX,
+    requests a scan for a new iTools session, checks the two COM4 devices,
+    verifies Dev1 and starts or reuses the Next input publisher.
+[x] Checked new samples from both controllers and the MFC in simulated tests.
+    A running panel is left alone. No equipment command is part of startup.
+[x] Updated the native title, footer, project description and recipe metadata.
+    File schema 2 and existing named recipes remain compatible.
+
+[x] Kept the Next interface, zone acknowledgement, recipe picker, fixed
+    running profiles and directions, and optional pressure and valve controls.
+[x] Integrated the December 22 dwell resolution and OPC readback changes.
+[x] Added 0-20 C/min planning. The Apply and Run ceiling is 5 C/min.
+[x] Preserved the existing CSV logs, recipe library and local Git history.
+[x] Passed 122 native helper checks and 44 Python tests, all offline.
+[x] Started and closed the v2.0 panel offline with zero hardware writes.
+[x] Completed LabVIEW CLI mass compilation of all 24 VIs.
+[x] Checked the launcher installation and five simulated startup scenarios.
+[ ] Strict LabVIEW drawing checks still flag 7,227 existing diagnostics.
+[ ] Live hardware operation and optional pressure and valve commissioning
+    remain outside this offline check.
 
 VERSION 1.2 — DECEMBER 12, 2026
 Changes

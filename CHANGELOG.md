@@ -1,5 +1,32 @@
 # Changelog
 
+## [v2.0](https://github.com/Kwanic/CVD-Tube-Furnace-Control/releases/tag/v2.0) · December 26, 2026
+
+- Added a Windows launcher for NI MAX, iTools, read-only USB-6008 acquisition and the LabVIEW monitor. A fresh iTools session requests a scan. Existing sessions keep their scan settings.
+- The launcher checks for advancing MFC and temperature readings. It leaves a running VI untouched. New monitor sessions start with hardware writes, recording and synchronization off.
+- Updated the native VI, project metadata, screenshot and recipe metadata. The recipe format stays at schema 2.
+
+- Consolidated the working checkout in `cvd-control-next`. Kept both zone alarm buttons, single-dialog recipe loading, the locked run preview and independent MFC, pressure and valve displays. The optional pressure and valve channels remain disabled by default.
+- Merged automatic MIN/HOUR selection per zone, dwell precision checks, confirmation of the units before stage writes and distinct timeout and transaction errors. Readback values save as minutes.
+- Expanded planning and recipe storage to 20 °C/min. Apply and Run continue to enforce 5 °C/min. Higher planning rates show a notice.
+- Preserved the complete December 21 log and the December 9 recording. New sessions default to `logs/cvd-next.csv`.
+- Ran 122 native checks and 44 Python tests offline. Checked the desktop entry in dry-run mode and five startup scenarios with mocked processes. The CLI completed mass compilation. Strict checks still report existing drawing issues in the main diagram and the two OPC workers. Live startup needs a supervised check.
+
+## Local changes to 1.2 — December 21, 2026
+
+### Follow-up for intermittent OPC quality 68
+
+- The left and right recipe workers and the dwell tolerance check keep each field connected while waiting for an updated sample. They allow up to eight reads per field with a 200 ms pause between attempts. No write is repeated automatically.
+- The progress display identifies the field and attempt. An unresolved quality 68 blocks verification. The message distinguishes a failed pre-read from a failed check after writing.
+- All 37 offline checks passed. These covered 13 recipe cases per zone, nine dwell tolerance cases and two worker integration checks. Both workers recovered after five uncertain readings and blocked a sustained quality fault. All 1,172 wires in the three changed VIs passed inspection. The strict compile check still reported the same graphics warnings. Live hardware verification is pending.
+
+### Apply and verification
+
+- Both zones pre-read the 26 recipe fields, write changed values only and verify the full recipe. Dwell tolerance also skips matching values.
+- Added limited read retries and a 10-second feedback check before applying dwell tolerance. The temperature and health checks now use the same poll. Failed writes are never retried automatically.
+- Added per-field progress and zone-specific failure messages with requested and returned values for mismatches.
+- Checked 41 simulated cases, including two zone integration tests. All 22 VIs reopened in an executable state. The four modified VIs had zero broken wires. The strict CLI log check still flags the same 5,443 distinct graphics warnings as the pre-change baseline. Live OPC behavior remains untested.
+
 ## 1.2 — December 12, 2026
 
 - Added **Synchronize zones**, saved Off by default. Matching active recipes with synchronization Off receive an advisory; enabling it with different or invalid recipes turns it Off and explains why.
